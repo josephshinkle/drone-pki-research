@@ -216,3 +216,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project build artifacts and downloaded dependencies
+cmake-build/
+deps/
