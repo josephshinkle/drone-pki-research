@@ -65,6 +65,20 @@ add_executable(benchmark_sha256  src/benchmark_sha256.cpp src/sha256.cpp)
 add_executable(benchmark_pki src/benchmark_pki.cpp)
 target_link_libraries(benchmark_pki PRIVATE mbedx509 mbedcrypto)
 
+# --- Per-stage benchmarks (one executable per PKI operation) ------------------
+# Shared setup (RNG/PSA init, key-gen helper) compiled ONCE into a small lib,
+# so the four stages don't each recompile it. bench_timer.h is header-only.
+# Each stage is standalone so it can be timed / footprint-measured in isolation
+# on the Cortex-M7 (docs/03 §5b).
+add_library(bench_common STATIC src/bench_common.cpp)
+target_link_libraries(bench_common PUBLIC mbedx509 mbedcrypto)
+target_include_directories(bench_common PUBLIC src)
+
+foreach(stage keygen)   # sign verify cert added as each stage file lands
+  add_executable(stage_${stage} src/stage_${stage}.cpp)
+  target_link_libraries(stage_${stage} PRIVATE bench_common)
+endforeach()
+
 # --- Tests --------------------------------------------------------------------
 # Registers the SHA-256 self-test with CTest, so "ctest --test-dir <build-dir>"
 # is the one-command answer to "does everything still pass?".
