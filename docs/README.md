@@ -21,11 +21,13 @@ Companion code:
   - `sha256.{h,cpp}` + `test_sha256.cpp` — **hand-written SHA-256**, verified against NIST
     FIPS 180-4 test vectors.
   - `benchmark_sha256.cpp` — times the from-scratch SHA-256.
-  - `benchmark_pki.cpp` — times all 4 PKI operations using **mbed TLS** (the same crypto
-    library that runs on the Pixhawk's Cortex-M7), mirroring the Python output.
-- Build: `cmake -S . -B cmake-build -G "MinGW Makefiles"` then
-  `cmake --build cmake-build --target benchmark_pki`. See `docs/03-hardware-comparison.md`
-  for results and the projection to the drone.
+  - `stage_{keygen,sign,verify,cert}.cpp` — one standalone executable per PKI operation,
+    each timing that operation in isolation using **mbed TLS** (the same crypto library that
+    runs on the Pixhawk's Cortex-M7). Shared setup in `bench_common.*`; timing shim in
+    `bench_timer.h`.
+- Build + run everything: `powershell -ExecutionPolicy Bypass -File scripts\run_benchmarks.ps1`
+  (builds both flavors, runs all four stages, writes `results/`). See
+  `docs/03-hardware-comparison.md` for results and the projection to the drone.
 
 ## The "4 PKI steps" in this project
 

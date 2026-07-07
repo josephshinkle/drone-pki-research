@@ -29,8 +29,11 @@ The gulf is enormous — **~20,000× more RAM** on the laptop — which is exact
 
 ## 2. Measured laptop baseline (mbed TLS 3.6.2, ECC P-256)
 
-Measured with `src/benchmark_pki.cpp` — `std::chrono::high_resolution_clock`, optimized
-(`-O2`/Release) build, thousands of iterations averaged per operation.
+Measured on the generic build with the per-stage benchmarks (`src/stage_*.cpp` +
+`bench_timer.h`) — `std::chrono::high_resolution_clock`, optimized (`-O2`/Release) build,
+thousands of iterations averaged per operation. Current numbers regenerate into
+`results/` via `scripts/run_benchmarks.ps1`; the table below is the reference baseline the
+§3 projection scales from.
 
 | Operation | Average (laptop) | Output size | Core cost |
 |---|---|---|---|
@@ -55,22 +58,29 @@ Measured with `src/benchmark_pki.cpp` — `std::chrono::high_resolution_clock`, 
 ## 2b. A/B: generic mbed TLS vs the p256-m driver (laptop)
 
 Both flavors built and run back-to-back by `scripts/run_benchmarks.ps1` (same session,
-same machine — internally comparable; raw outputs in `results/`). The p256-m build routes
-sign/verify/keygen through PSA into the [p256-m](https://github.com/mpg/p256-m) driver,
-the size-optimized P-256 implementation written for Cortex-M.
+same machine — internally comparable). The p256-m build routes sign/verify/keygen through
+PSA into the [p256-m](https://github.com/mpg/p256-m) driver, the size-optimized P-256
+implementation written for Cortex-M.
 
 | Operation | generic | p256-m | p256-m / generic |
 |---|---|---|---|
-| Key-pair generation | 0.518 ms | 0.638 ms | 1.23× slower |
-| Signature creation | 0.581 ms | 0.534 ms | 0.92× (slightly faster) |
-| **Signature verification** | 1.806 ms | **9.901 ms** | **5.5× slower** |
-| Certificate creation | 0.536 ms | 1.158 ms | 2.16× slower |
+| Key-pair generation | 0.543 ms | 0.498 ms | 0.92× |
+| Signature creation | 0.600 ms | 0.645 ms | 1.07× |
+| **Signature verification** | 2.070 ms | **8.848 ms** | **4.27× slower** |
+| Certificate creation | 0.604 ms | 0.629 ms | 1.04× |
 
-**Why "accelerated" is slower here — and why that's the expected result.** p256-m is
+*Source: `results/stages_summary.txt`, one per-stage run of each flavor
+(`scripts/run_benchmarks.ps1`). Laptop run-to-run variance is ~±10% (burst-clock
+dependent), so keygen / sign / cert are effectively a **wash** — the only difference
+that clears the noise floor is **signature verification**, which is reproducibly ~4–5×
+slower under p256-m.*
+
+**Why verification specifically — and why that's the expected result.** p256-m is
 optimized for *code size and RAM* on 32-bit Cortex-M (constant-time, no multi-KB
 precomputed point tables, no window methods), not for speed on a 64-bit desktop CPU.
 The generic `mbedtls_ecp` path uses exactly the tricks p256-m deliberately omits, and
-verification — two scalar multiplications — benefits from them the most. So the laptop
+verification — two scalar multiplications — is the one operation that leans on them
+hardest, so it is the one that visibly pays for their absence. So the laptop
 A/B tells us about *relative implementation trade-offs*, not about which is faster on
 the drone: on the actual Cortex-M7, p256-m's 32-bit-native arithmetic is expected to
 win. **Do not scale the laptop p256-m numbers by the ×10 method of §3** — that method's
@@ -127,7 +137,7 @@ to the drone, and the binding constraint is **verification time**, not memory.
 ## 5. Caveats & next step
 
 - The drone numbers are **estimates**, not measurements. Clock-scaling is first-order; the
-  definitive figures must come from **running `benchmark_pki` on-target** (see §5b).
+  definitive figures must come from **running the per-stage benchmarks on-target** (see §5b).
 - The laptop A/B (§2b) shows p256-m *slower* because the laptop rewards the memory-hungry
   speedups p256-m omits. On the 32-bit Cortex-M7 the ranking is **expected to flip** — but
   that is a prediction, not yet a measurement.
@@ -162,6 +172,7 @@ fairly for both flavors.
    and state whether p256-m's verify actually beat generic's on-target as predicted.
 
 ## References / provenance
-- Laptop baseline: `src/benchmark_pki.cpp`, mbed TLS 3.6.2, MinGW g++ 15.2.0.
+- Laptop baseline: `src/stage_*.cpp` + `src/bench_common.*` + `src/bench_timer.h`, mbed TLS
+  3.6.2, MinGW g++ 15.2.0. Runner: `scripts/run_benchmarks.ps1` → `results/`.
 - Pixhawk 6C / STM32H743 specs: 480 MHz Cortex-M7, 2 MB flash, 1 MB RAM.
 - From-scratch SHA-256 timing: `src/benchmark_sha256.cpp` (verified vs NIST FIPS 180-4).

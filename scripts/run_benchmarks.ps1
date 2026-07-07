@@ -3,11 +3,10 @@
 # Usage (from the repo root):
 #   powershell -ExecutionPolicy Bypass -File scripts\run_benchmarks.ps1
 #
-# For each flavor it: configures (no-op if unchanged), builds, runs the combined
-# benchmark_pki AND the four per-stage executables, and saves everything under
-# results\. Ends with a per-stage x per-flavor summary table. The SHA-256
-# self-test runs once via CTest before any benchmarking, so numbers from a
-# broken build never make it into the results.
+# For each flavor it: configures (no-op if unchanged), builds, and runs the four
+# per-stage executables, saving each run under results\. Ends with a per-stage x
+# per-flavor summary table. The SHA-256 self-test runs once via CTest before any
+# benchmarking, so numbers from a broken build never make it into the results.
 
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot   # script lives in repo\scripts\
@@ -64,10 +63,6 @@ if ($LASTEXITCODE -ne 0) { throw "SHA-256 self-test failed - not benchmarking a 
 # ---- Run the combined benchmark + the four stages, per flavor ----------------
 foreach ($f in $flavors) {
     $bin = Join-Path $repo $f.Dir
-
-    Write-Host "`n=== [$($f.Name)] benchmark_pki (combined) ===" -ForegroundColor Cyan
-    Invoke-Bench (Join-Path $bin "benchmark_pki.exe") (Join-Path $resultsDir "$($f.Name).txt") | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "[$($f.Name)] benchmark_pki run failed" }
 
     foreach ($s in $stageNames) {
         Write-Host "`n=== [$($f.Name)] stage_$s ===" -ForegroundColor Cyan

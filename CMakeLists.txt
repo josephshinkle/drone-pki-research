@@ -60,12 +60,9 @@ FetchContent_MakeAvailable(mbedtls)
 add_executable(test_sha256       src/test_sha256.cpp      src/sha256.cpp)
 add_executable(benchmark_sha256  src/benchmark_sha256.cpp src/sha256.cpp)
 
-# The PKI benchmark. Links only mbedx509 + mbedcrypto (NOT the mbedtls TLS lib),
-# so the TLS networking code that won't compile under GCC 15 never gets built.
-add_executable(benchmark_pki src/benchmark_pki.cpp)
-target_link_libraries(benchmark_pki PRIVATE mbedx509 mbedcrypto)
-
-# --- Per-stage benchmarks (one executable per PKI operation) ------------------
+# --- Per-stage PKI benchmarks (one executable per PKI operation) --------------
+# Each stage links only mbedx509 + mbedcrypto (NOT the mbedtls TLS lib), so the
+# TLS networking code that won't compile under GCC 15 never gets built.
 # Shared setup (RNG/PSA init, key-gen helper) compiled ONCE into a small lib,
 # so the four stages don't each recompile it. bench_timer.h is header-only.
 # Each stage is standalone so it can be timed / footprint-measured in isolation

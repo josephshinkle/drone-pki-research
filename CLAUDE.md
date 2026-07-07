@@ -58,7 +58,7 @@ powershell -ExecutionPolicy Bypass -File scripts\run_benchmarks.ps1
   in CMakeLists.txt so a plain `cmake --build` never touches the TLS target.
 - **PSA must be initialized**: under `MBEDTLS_USE_PSA_CRYPTO`,
   `pk_sign`/`pk_verify` fail unless `psa_crypto_init()` ran first
-  (see `src/benchmark_pki.cpp`).
+  (see `bench::Crypto::init` in `src/bench_common.cpp`).
 - **p256-m only does secp256r1**: mbedTLS rejects "partial" ECC acceleration,
   so `configs/p256m_psa_user_config.h` trims the wanted-curve list to P-256
   only. Legitimate for a P-256-only drone build.

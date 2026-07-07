@@ -27,7 +27,7 @@ Manual build/test commands, layout, and Windows toolchain gotchas: see
 
 - [x] Python benchmark (`cryptography` lib) — `benchmarks/`
 - [x] From-scratch SHA-256, verified against NIST FIPS 180-4 vectors — `src/`
-- [x] C++ mbedTLS benchmark of all 4 PKI ops — `src/benchmark_pki.cpp`
+- [x] C++ mbedTLS benchmark of all 4 PKI ops — one executable per op, `src/stage_*.cpp`
 - [x] p256-m accelerated build (A/B vs generic)
 - [ ] p256-m numbers recorded in `docs/03-hardware-comparison.md`
 - [ ] `docs/04-post-quantum-cryptography.md` (planned, unwritten)
