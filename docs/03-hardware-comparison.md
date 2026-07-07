@@ -127,13 +127,39 @@ to the drone, and the binding constraint is **verification time**, not memory.
 ## 5. Caveats & next step
 
 - The drone numbers are **estimates**, not measurements. Clock-scaling is first-order; the
-  definitive figures must come from **running `benchmark_pki` on the actual Pixhawk
-  hardware** — the planned next step (the code is dependency-free / mbed TLS, so it ports).
-- Potential speedups not yet applied: mbed TLS's **p256-m** module (P-256 tuned for
-  constrained devices) and any board-level acceleration. These would *lower* the drone
-  estimates.
+  definitive figures must come from **running `benchmark_pki` on-target** (see §5b).
+- The laptop A/B (§2b) shows p256-m *slower* because the laptop rewards the memory-hungry
+  speedups p256-m omits. On the 32-bit Cortex-M7 the ranking is **expected to flip** — but
+  that is a prediction, not yet a measurement.
 - The laptop's burst clock during the benchmark is uncertain (1.1–2.8 GHz), which is the
   main source of spread in the clock-speed factor.
+
+## 5b. On-target measurement protocol (to confirm the flip)
+
+Goal: replace the §3 estimates and the §2b prediction with real Cortex-M7 numbers, measured
+fairly for both flavors.
+
+1. **Platform.** Start on a **NUCLEO-H743ZI2** dev board (~$27, same STM32H743 silicon as the
+   Pixhawk 6C FMU, onboard ST-Link for flash + `printf`-over-USB). Confirms the result with
+   zero flight-controller risk; a PX4 module on the real Pixhawk is a smaller follow-on step.
+2. **Timing.** Use the Cortex-M7 **DWT cycle counter** (`DWT->CYCCNT`), not an OS clock.
+   Read before/after each single op; report **cycles** (clock-independent) and ms = cycles /
+   480 MHz. The 32-bit counter wraps ~every 9 s, so time one op per read, not a whole loop.
+3. **Build.** Cross-compile with `arm-none-eabi-gcc` at a fixed `-O2` for **both** flavors.
+   The only new glue vs the laptop build: wire mbed TLS's entropy callback to the STM32
+   **hardware RNG (TRNG)** — there is no `/dev/urandom` on bare metal.
+4. **Fairness controls (an unfair on-target benchmark is worse than none).**
+   - Enable I-cache, D-cache, and the flash ART accelerator once at startup; keep them on for
+     both flavors (this can swing results several-fold).
+   - Same clock and same compiler flags for both runs.
+   - Warm up (run + discard one op) before timing; report the **min** over N iters alongside
+     the mean.
+5. **Measure footprint too — this is where p256-m is designed to win.** Beyond time, record
+   **flash** (`arm-none-eabi-size` per binary) and **peak stack** (stack-painting). p256-m
+   should clearly win both; footprint, not raw speed, is the constraint that decides what
+   fits in 2 MB flash / 1 MB RAM.
+6. **Success criterion.** Populate a real version of the §3 table (measured, both flavors),
+   and state whether p256-m's verify actually beat generic's on-target as predicted.
 
 ## References / provenance
 - Laptop baseline: `src/benchmark_pki.cpp`, mbed TLS 3.6.2, MinGW g++ 15.2.0.
