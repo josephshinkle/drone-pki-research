@@ -26,6 +26,7 @@ explainable to his mentor (Jaehwan Park) in his own words.
 | `configs/` | mbedTLS user configs for the p256-m accelerated flavor |
 | `scripts/run_benchmarks.ps1` | One-command A/B: builds both flavors, self-tests, benchmarks |
 | `results/` | Raw benchmark outputs (tracked — research evidence) |
+| `drone/` | On-target (Cortex-M7) platform layer: DWT timer + STM32 TRNG entropy + build guide. UNVERIFIED templates; reuses `src/stage_*.cpp` + `bench_common.*` unchanged |
 
 ## Build & run
 
