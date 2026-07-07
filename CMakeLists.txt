@@ -74,7 +74,7 @@ add_library(bench_common STATIC src/bench_common.cpp)
 target_link_libraries(bench_common PUBLIC mbedx509 mbedcrypto)
 target_include_directories(bench_common PUBLIC src)
 
-foreach(stage keygen)   # sign verify cert added as each stage file lands
+foreach(stage keygen sign verify cert)
   add_executable(stage_${stage} src/stage_${stage}.cpp)
   target_link_libraries(stage_${stage} PRIVATE bench_common)
 endforeach()
