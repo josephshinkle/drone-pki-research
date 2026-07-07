@@ -11,7 +11,7 @@
 #include <mbedtls/pk.h>
 #include <cstdio>
 
-int main() {
+BENCH_STAGE_ENTRY {   // main() on host; run_benchmark() on the drone (see bench_common.h)
     // --- Setup (un-timed): seed the RNG, init PSA on p256-m builds. ---
     bench::Crypto crypto;
     if (crypto.init() != 0) return 1;

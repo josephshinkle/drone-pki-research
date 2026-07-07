@@ -12,7 +12,7 @@
 #include <mbedtls/x509_crt.h>
 #include <cstdio>
 
-int main() {
+BENCH_STAGE_ENTRY {   // main() on host; run_benchmark() on the drone (see bench_common.h)
     bench::Crypto crypto;
     if (crypto.init() != 0) return 1;
 

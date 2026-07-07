@@ -50,18 +50,21 @@ are platform-specific, and both are isolated here.
 3. **Add the sources**: `mbedtls_hardware_poll.c` (this folder), plus `src/bench_common.cpp`
    and exactly **one** `src/stage_*.cpp` (see next step). Put `drone/` **ahead of** `src/` on
    the include path so `drone/bench_timer.h` shadows the host one.
-4. **One stage per firmware image.** Each stage file has its own `main()`, and an MCU image
-   has exactly one. So build **one stage at a time**: rename that stage's `int main()` to
-   `int run_benchmark()` when you add it, and from CubeMX's generated `main()` do, after all
-   the `MX_*_Init()` calls:
+4. **One stage per firmware image.** An MCU image has exactly one `main()`, so build **one
+   stage at a time**. Compile that stage with **`-DBENCH_STAGE_AS_FUNCTION`** — the stage
+   files switch their entry point to `run_benchmark()` (C linkage) instead of `main()`, so
+   no hand-editing is needed (see `bench_common.h`). Then from CubeMX's generated `main()`,
+   after all the `MX_*_Init()` calls:
    ```c
    SCB_EnableICache();  SCB_EnableDCache();   // if not already in SystemInit
-   bench::timer_init();                       // start the DWT cycle counter
-   extern int run_benchmark(void);
+   bench_timer_init_c();                      // start DWT (see note below)
+   extern int run_benchmark(void);            // the stage, compiled as a function
    run_benchmark();                           // runs + prints this stage
    while (1) { }
    ```
-   Building one stage per image is not a chore — it's exactly what lets you measure
+   Note: `bench::timer_init()` is C++; call it from a C++ file, or add a tiny
+   `extern "C" void bench_timer_init_c(){ bench::timer_init(); }` shim if your `main.c`
+   stays C. Building one stage per image is not a chore — it's exactly what lets you measure
    **per-stage flash and RAM** (§5b step 5): run `arm-none-eabi-size` on each `.elf`.
 
 ## Fairness checklist (from docs/03 §5b — an unfair on-target A/B is worse than none)

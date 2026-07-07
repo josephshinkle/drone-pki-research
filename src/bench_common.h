@@ -12,6 +12,17 @@
 #include <mbedtls/entropy.h>
 #include <mbedtls/ctr_drbg.h>
 
+// ---- Stage entry point ------------------------------------------------------
+// Each stage is a standalone program on the host, so its entry is main(). On
+// the drone the MCU image already has a main() (from CubeMX), so building a
+// stage with -DBENCH_STAGE_AS_FUNCTION makes it expose run_benchmark() instead
+// (C linkage, so the generated C main() can call it). One source, both builds.
+#if defined(BENCH_STAGE_AS_FUNCTION)
+#define BENCH_STAGE_ENTRY extern "C" int run_benchmark(void)
+#else
+#define BENCH_STAGE_ENTRY int main()
+#endif
+
 namespace bench {
 
 // Bundles the RNG contexts a stage needs. init() seeds them (and inits PSA
