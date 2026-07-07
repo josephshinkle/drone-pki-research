@@ -1,0 +1,1 @@
+Signature verification (ECDSA)   iters=5000   avg=2.069701 ms/op

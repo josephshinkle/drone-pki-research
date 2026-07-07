@@ -1,0 +1,7 @@
+Per-stage average (ms/op)   -   generic vs p256-m
+stage           generic        p256m  p256m/generic
+--------------------------------------------------
+keygen           0.5430       0.4984          0.92x
+sign             0.6004       0.6453          1.07x
+verify           2.0697       8.8477          4.27x
+cert             0.6040       0.6291          1.04x
