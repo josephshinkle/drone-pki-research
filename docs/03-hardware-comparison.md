@@ -52,6 +52,33 @@ Measured with `src/benchmark_pki.cpp` — `std::chrono::high_resolution_clock`, 
 
 ---
 
+## 2b. A/B: generic mbed TLS vs the p256-m driver (laptop)
+
+Both flavors built and run back-to-back by `scripts/run_benchmarks.ps1` (same session,
+same machine — internally comparable; raw outputs in `results/`). The p256-m build routes
+sign/verify/keygen through PSA into the [p256-m](https://github.com/mpg/p256-m) driver,
+the size-optimized P-256 implementation written for Cortex-M.
+
+| Operation | generic | p256-m | p256-m / generic |
+|---|---|---|---|
+| Key-pair generation | 0.518 ms | 0.638 ms | 1.23× slower |
+| Signature creation | 0.581 ms | 0.534 ms | 0.92× (slightly faster) |
+| **Signature verification** | 1.806 ms | **9.901 ms** | **5.5× slower** |
+| Certificate creation | 0.536 ms | 1.158 ms | 2.16× slower |
+
+**Why "accelerated" is slower here — and why that's the expected result.** p256-m is
+optimized for *code size and RAM* on 32-bit Cortex-M (constant-time, no multi-KB
+precomputed point tables, no window methods), not for speed on a 64-bit desktop CPU.
+The generic `mbedtls_ecp` path uses exactly the tricks p256-m deliberately omits, and
+verification — two scalar multiplications — benefits from them the most. So the laptop
+A/B tells us about *relative implementation trade-offs*, not about which is faster on
+the drone: on the actual Cortex-M7, p256-m's 32-bit-native arithmetic is expected to
+win. **Do not scale the laptop p256-m numbers by the ×10 method of §3** — that method's
+assumptions (see below) are calibrated for the generic build; the p256-m question needs
+on-target measurement.
+
+---
+
 ## 3. Projecting to the Cortex-M7 (the scaling method)
 
 A laptop measurement is only a **proxy** for the drone. Three independent factors each make
