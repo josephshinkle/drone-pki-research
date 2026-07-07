@@ -218,5 +218,6 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Project build artifacts and downloaded dependencies
-cmake-build/
+# cmake-build*/ covers every build directory (cmake-build, cmake-build-p256m, ...)
+cmake-build*/
 deps/
