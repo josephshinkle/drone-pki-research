@@ -9,6 +9,7 @@
 #include <mbedtls/ctr_drbg.h>    // the CSPRNG that stretches that seed
 #include <mbedtls/sha256.h>      // SHA-256, to hash the message before signing
 #include <mbedtls/x509_crt.h>    // X.509 certificate writing
+#include <psa/crypto.h>          // PSA API — needed to init the p256-m driver path
 
 #include <chrono>
 #include <cstring>
@@ -46,6 +47,16 @@ int main() {
         std::cerr << "RNG seed failed: -0x" << std::hex << -rc << "\n";
         return 1;
     }
+
+    // When built with MBEDTLS_USE_PSA_CRYPTO, pk_sign/pk_verify dispatch through
+    // PSA (and, if enabled, the p256-m accelerator). PSA must be initialized
+    // first or those calls fail. No-op for the generic (non-PSA) baseline build.
+#if defined(MBEDTLS_USE_PSA_CRYPTO)
+    if (psa_crypto_init() != PSA_SUCCESS) {
+        std::cerr << "psa_crypto_init failed\n";
+        return 1;
+    }
+#endif
 
     // ---- 2. Correctness sanity check: make one key, confirm it worked ----
     mbedtls_pk_context probe;
