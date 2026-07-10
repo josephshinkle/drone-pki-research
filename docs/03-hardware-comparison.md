@@ -37,10 +37,10 @@ thousands of iterations averaged per operation. Current numbers regenerate into
 
 | Operation | Average (laptop) | Output size | Core cost |
 |---|---|---|---|
-| Key-pair generation | 0.761 ms | 256-bit key | 1 scalar mult |
-| Signature creation (ECDSA+SHA-256) | 0.675 ms | 72 bytes | 1 scalar mult |
-| **Signature verification** | **2.362 ms** | — | **2 scalar mults** |
-| Certificate creation (self-signed X.509) | 0.660 ms | 281 bytes | 1 hash + 1 sign |
+| Key-pair generation | 0.491 ms | 256-bit key | 1 scalar mult |
+| Signature creation (ECDSA+SHA-256) | 0.572 ms | 70 bytes | 1 scalar mult |
+| **Signature verification** | **1.766 ms** | — | **2 scalar mults** |
+| Certificate creation (self-signed X.509) | 0.547 ms | 281 bytes | 1 hash + 1 sign |
 | (SHA-256 alone, from-scratch impl.) | 0.000685 ms | 32 bytes | hashing only |
 
 **Two findings already visible in the laptop data:**
@@ -49,9 +49,9 @@ thousands of iterations averaged per operation. Current numbers regenerate into
   so it can't use the precomputed table that speeds up multiplication by the fixed
   generator `G`. The hash is negligible (~0.03% of a signature).
 - **The crypto library dominates performance.** The same operations via OpenSSL (the Python
-  baseline) ran ~20× faster (e.g. sign 0.036 ms vs 0.675 ms). We deliberately use **mbed
+  baseline) ran ~16× faster (e.g. sign 0.036 ms vs 0.572 ms). We deliberately use **mbed
   TLS** anyway, because it is the library that actually compiles and runs on the Cortex-M7 —
-  benchmarking with OpenSSL would overstate the drone's capability by ~20×.
+  benchmarking with OpenSSL would overstate the drone's capability by ~16×.
 
 ---
 
@@ -64,10 +64,10 @@ implementation written for Cortex-M.
 
 | Operation | generic | p256-m | p256-m / generic |
 |---|---|---|---|
-| Key-pair generation | 0.543 ms | 0.498 ms | 0.92× |
-| Signature creation | 0.600 ms | 0.645 ms | 1.07× |
-| **Signature verification** | 2.070 ms | **8.848 ms** | **4.27× slower** |
-| Certificate creation | 0.604 ms | 0.629 ms | 1.04× |
+| Key-pair generation | 0.491 ms | 0.451 ms | 0.92× |
+| Signature creation | 0.572 ms | 0.520 ms | 0.91× |
+| **Signature verification** | 1.766 ms | **8.205 ms** | **4.65× slower** |
+| Certificate creation | 0.547 ms | 0.559 ms | 1.02× |
 
 *Source: `results/stages_summary.txt`, one per-stage run of each flavor
 (`scripts/run_benchmarks.ps1`). Laptop run-to-run variance is ~±10% (burst-clock
@@ -109,10 +109,10 @@ estimate ~10×). **Important caveat:** clock-scaling *alone* is only a lower bou
 
 | Operation | Laptop | Drone est. (~10×) | Plausible range (5×–20×) |
 |---|---|---|---|
-| Key generation | 0.76 ms | ~7.6 ms | ~3.8–15 ms |
-| Signature creation | 0.68 ms | ~6.8 ms | ~3.4–14 ms |
-| Signature verification | 2.36 ms | ~24 ms | ~12–47 ms |
-| Certificate creation | 0.66 ms | ~6.6 ms | ~3.3–13 ms |
+| Key generation | 0.49 ms | ~4.9 ms | ~2.5–9.8 ms |
+| Signature creation | 0.57 ms | ~5.7 ms | ~2.9–11 ms |
+| Signature verification | 1.77 ms | ~18 ms | ~8.8–35 ms |
+| Certificate creation | 0.55 ms | ~5.5 ms | ~2.7–11 ms |
 
 ---
 

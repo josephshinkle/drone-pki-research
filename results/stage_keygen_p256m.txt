@@ -1,2 +1,2 @@
 Key generation works (P-256, 256-bit)
-Key generation (P-256)           iters=5000   avg=0.537912 ms/op
+Key generation (P-256)           iters=5000   avg=0.450932 ms/op

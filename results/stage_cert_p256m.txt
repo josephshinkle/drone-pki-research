@@ -1,2 +1,2 @@
-Certificate creation (X.509)     iters=2000   avg=0.625890 ms/op
-  certificate: 278 bytes
+Certificate creation (X.509)     iters=2000   avg=0.558798 ms/op
+  certificate: 280 bytes

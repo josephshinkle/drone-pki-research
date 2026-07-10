@@ -1,2 +1,2 @@
-Signature creation (ECDSA)       iters=5000   avg=0.603838 ms/op
-  signature: 71 bytes
+Signature creation (ECDSA)       iters=5000   avg=0.571930 ms/op
+  signature: 70 bytes
