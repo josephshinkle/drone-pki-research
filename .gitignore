@@ -221,3 +221,10 @@ __marimo__/
 # cmake-build*/ covers every build directory (cmake-build, cmake-build-p256m, ...)
 cmake-build*/
 deps/
+
+# Node (PptxGenJS poster generator)
+node_modules/
+poster/package-lock.json
+
+# Office lock/owner temp files (created while a doc is open)
+~$*
