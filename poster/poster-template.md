@@ -131,25 +131,26 @@ so a one-time cost is acceptable.
 
 ### Results
 
-**Money figure — clustered bar chart, per-operation time on laptop (ms):**
+**Money figure — bar chart, per-operation time on laptop, generic mbed TLS (ms):**
 
-| Operation | Generic | p256-m |
-|---|---|---|
-| Keygen | 0.49 | 0.45 |
-| Sign | 0.57 | 0.52 |
-| **Verify** | **1.77** | **8.21** |
-| Cert | 0.55 | 0.56 |
+| Operation | Time (ms) |
+|---|---|
+| Keygen | 0.49 |
+| Sign | 0.57 |
+| **Verify** | **1.77** |
+| Cert | 0.55 |
 
-*(Chart makes `Verify` — especially p256-m at 8.21 — tower over the rest.)*
+*(Chart makes `Verify` tower over the other three. p256-m demoted to Future Work —
+its laptop numbers can't be projected to the drone.)*
 
-**Measured on laptop (ms/op)**
+**Measured on laptop, generic mbed TLS (ms/op)**
 
-| Operation | Generic | p256-m |
-|---|---|---|
-| Key generation | 0.49 | 0.45 |
-| Signing (ECDSA) | 0.57 | 0.52 |
-| Verification | 1.77 | 8.21 |
-| Certificate creation | 0.55 | 0.56 |
+| Operation | Time (ms) |
+|---|---|
+| Key generation | 0.49 |
+| Signing (ECDSA) | 0.57 |
+| Verification | 1.77 |
+| Certificate creation | 0.55 |
 
 **Projected to Cortex-M7** *(estimate — pending on-hardware validation)*
 
@@ -175,8 +176,9 @@ comparison against ECC.
 ### Conclusion & Future Work
 - Feasibility is an open question — projections suggest PKI is tight but
   plausible; verification is the operation to engineer around.
-- Next: on-target measurement on a NUCLEO-H743 board (same STM32H743 silicon) to
-  validate projections and test the predicted p256-m speed-up.
+- Next: on-target measurement on a NUCLEO-H743 board (same STM32H743 silicon). A
+  Cortex-M-optimized driver (p256-m) is slower on our laptop but is expected to
+  reverse on the drone — only on-target testing can confirm.
 - Goal: a drone-specific PKI design balancing resource constraints, communication
   overhead, and post-quantum security.
 

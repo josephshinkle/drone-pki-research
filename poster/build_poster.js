@@ -127,8 +127,8 @@ class Column {
     slide.addChart(pptx.ChartType.bar, data, {
       x: this.x, y: this.y, w: this.w, h: height,
       barDir: "col", barGrouping: "clustered", barGapWidthPct: 80,
-      chartColors: [SMOKEY, ORANGE],
-      showLegend: true, legendPos: "t", legendFontSize: 16,
+      chartColors: [ORANGE, SMOKEY],
+      showLegend: false,
       showTitle: true, title, titleFontSize: 20, titleColor: SMOKEY,
       showValAxisTitle: true, valAxisTitle: "ms / operation", valAxisTitleFontSize: 14,
       catAxisLabelFontSize: 16, valAxisLabelFontSize: 14,
@@ -225,18 +225,18 @@ const c3 = new Column(COL_X[2], COL_W, CONTENT_TOP);
 c3.header("Results");
 c3.chart(
   ["Keygen", "Sign", "Verify", "Cert"],
-  [["Generic", [0.49, 0.57, 1.77, 0.55]], ["p256-m", [0.45, 0.52, 8.21, 0.56]]],
+  [["Time (ms)", [0.49, 0.57, 1.77, 0.55]]],
   5.6,
   "Per-operation time on laptop (ms) — verification dominates"
 );
-c3.caption("Measured on laptop (ms/op)");
+c3.caption("Measured on laptop, generic mbed TLS (ms/op)");
 c3.table([
-  ["Operation", "Generic", "p256-m"],
-  ["Key generation", "0.49", "0.45"],
-  ["Signing (ECDSA)", "0.57", "0.52"],
-  ["Verification", "1.77", "8.21"],
-  ["Certificate creation", "0.55", "0.56"],
-], 2.6, [0.46, 0.27, 0.27]);
+  ["Operation", "Time (ms)"],
+  ["Key generation", "0.49"],
+  ["Signing (ECDSA)", "0.57"],
+  ["Verification", "1.77"],
+  ["Certificate creation", "0.55"],
+], 2.6, [0.6, 0.4]);
 c3.caption("Projected to Cortex-M7  (estimate — pending on-hardware validation)");
 c3.table([
   ["Operation", "Laptop", "Drone ~10×", "Range"],
@@ -265,11 +265,12 @@ c3.header("Conclusion & Future Work");
 c3.body([
   ["Feasibility is an open question — projections suggest PKI is tight but " +
    "plausible; verification is the operation to engineer around.", true, false],
-  ["Next: on-target measurement on a NUCLEO-H743 board (same STM32H743 silicon) to " +
-   "validate projections and test the predicted p256-m speed-up.", true, false],
+  ["Next: on-target measurement on a NUCLEO-H743 board (same STM32H743 silicon). A " +
+   "Cortex-M-optimized driver (p256-m) is slower on our laptop but is expected to " +
+   "reverse on the drone — only on-target testing can confirm.", true, false],
   ["Goal: a drone-specific PKI design balancing resource constraints, communication " +
    "overhead, and post-quantum security.", true, false],
-], 4.4);
+], 5.0);
 
 // ------------------------------------------------------------ footer
 const fy = PH - MARGIN - FOOTER_H;
