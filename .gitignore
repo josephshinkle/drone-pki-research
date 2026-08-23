@@ -228,3 +228,8 @@ poster/package-lock.json
 
 # Office lock/owner temp files (created while a doc is open)
 ~$*
+
+# Local assistant/editor config
+CLAUDE.md
+.claude/
+.vscode/
